@@ -4,7 +4,7 @@ export const profile = {
   itch: 'https://d3xs.itch.io',
   github: 'https://github.com/d3xsz',
   email: 'arhindeniz@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/deniz-arh%C4%B1n-798521291/',
+  linkedin: 'https://www.linkedin.com/in/denizarhin/',
 };
 
 export type Lang = 'tr' | 'en';
