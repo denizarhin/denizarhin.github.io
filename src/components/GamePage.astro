@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import Header from './Header.astro';
 import Icon from './Icon.astro';
 import { profile, t, type Lang } from '../data/site';
-import { allGames, details, shotsFor } from '../data/details';
+import { allGames, details } from '../data/details';
+import { coverFor, shotsFor } from '../data/images';
 
 interface Props {
   lang: Lang;
@@ -15,21 +16,21 @@ const index = allGames.findIndex((g) => g.slug === slug);
 const game = allGames[index];
 const next = allGames[(index + 1) % allGames.length];
 const info = details[slug];
-const shots = shotsFor(slug);
-// The lead shot already sits in the hero; the gallery shows the rest.
-const gallery = shots.slice(1);
+// The cover leads in the hero; the gallery shows every screenshot.
+const cover = coverFor(slug);
+const gallery = shotsFor(slug);
 const wideFirst = gallery.length % 2 === 1;
 const base = lang === 'tr' ? '/oyunlar/' : '/en/games/';
 const otherBase = lang === 'tr' ? '/en/games/' : '/oyunlar/';
 const home = lang === 'tr' ? '/' : '/en/';
-const download = 'download' in game ? (game as { download: string }).download : 'Windows';
+const download = game.download;
 ---
 <Header lang={lang} anchors={home} altHref={`${otherBase}${slug}/`} />
 
 <main id="main" class="game" style={`--hue: ${game.hue}`}>
   <section class="hero">
     <div class="backdrop" aria-hidden="true">
-      <Image src={shots[0]} alt="" widths={[480]} sizes="480px" loading="eager" />
+      <Image src={cover} alt="" widths={[480]} sizes="480px" loading="eager" />
     </div>
     <div class="hero-inner">
       <div class="copy">
@@ -49,7 +50,7 @@ const download = 'download' in game ? (game as { download: string }).download : 
         <p class="hint">{s.playHint} · {download}</p>
       </div>
       <figure class="lead-shot">
-        <Image src={shots[0]} alt={game.thumbAlt[lang]} widths={[640, 960, 1280]}
+        <Image src={cover} alt={`${game.title}: ${s.coverAlt}`} widths={[640, 960, 1280]}
           sizes="(min-width: 1100px) 760px, 100vw" loading="eager" fetchpriority="high" />
       </figure>
     </div>
@@ -81,7 +82,7 @@ const download = 'download' in game ? (game as { download: string }).download : 
     <ul class:list={['shots', { 'wide-first': wideFirst }]} role="list">
       {gallery.map((src, i) => (
         <li>
-          <Image src={src} alt={s.shotLabel(i + 2, shots.length)} widths={[640, 960, 1440]}
+          <Image src={src} alt={s.shotLabel(i + 1, gallery.length)} widths={[640, 960, 1440]}
             sizes={wideFirst && i === 0 ? '(min-width: 1100px) 1360px, 100vw' : '(min-width: 760px) 50vw, 100vw'} loading="lazy" decoding="auto" />
         </li>
       ))}
@@ -90,7 +91,7 @@ const download = 'download' in game ? (game as { download: string }).download : 
 
   <nav class="next" aria-label={s.nextGame} style={`--hue: ${next.hue}`}>
     <a href={`${base}${next.slug}/`}>
-      <Image src={next.thumb} alt="" widths={[320, 480]} sizes="200px" loading="lazy" />
+      <Image src={coverFor(next.slug)} alt="" widths={[320, 480]} sizes="200px" loading="lazy" />
       <span class="next-text">
         <span class="next-label">{s.nextGame}</span>
         <span class="next-title">{next.title}</span>
@@ -143,7 +144,7 @@ const download = 'download' in game ? (game as { download: string }).download : 
     border: 1px solid color-mix(in oklab, var(--hue) 28%, var(--border));
     box-shadow: var(--shadow-card);
   }
-  .lead-shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .lead-shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center 8%; }
 
   /* facts + role/systems */
   .about-game, .gallery, .next { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }

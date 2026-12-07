@@ -1,8 +1,7 @@
-import type { ImageMetadata } from 'astro';
 import { featured, games } from './games';
 
 // TASLAK / DRAFT: role and system lists are drawn from each game's itch.io page
-// (2026-11-21); networking per game confirmed by Deniz. Edit freely.
+// (2026-11-21, new games 2026-12-07); networking per game confirmed by Deniz. Edit freely.
 
 type Text = { tr: string; en: string };
 type List = { tr: string[]; en: string[] };
@@ -15,26 +14,68 @@ export interface GameDetail {
   context?: Text;
 }
 
-// Every screenshot in src/assets/games/<slug>/, in file order.
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/games/*/*.{jpg,png}', { eager: true });
-const shotsBySlug: Record<string, { name: string; src: ImageMetadata }[]> = {};
-for (const [path, mod] of Object.entries(files)) {
-  const [, slug, name] = path.match(/games\/([^/]+)\/([^/]+)$/)!;
-  (shotsBySlug[slug] ??= []).push({ name, src: mod.default });
-}
-for (const list of Object.values(shotsBySlug)) list.sort((a, b) => a.name.localeCompare(b.name));
-
-export function shotsFor(slug: string): ImageMetadata[] {
-  if (slug === featured.slug) return featured.shots.map((s) => s.src); // owner's order, menu first
-  return (shotsBySlug[slug] ?? []).map((s) => s.src);
-}
-
 const solo: Text = {
   tr: 'Oyunu tek başıma tasarlayıp geliştirdim: oyun tasarımı, programlama ve oynanış sistemleri.',
   en: 'I designed and built the game on my own: game design, programming and gameplay systems.',
 };
 
 export const details: Record<string, GameDetail> = {
+  'too-many-presents': {
+    slug: 'too-many-presents',
+    role: solo,
+    systems: {
+      tr: [
+        'Elle paket açma: kurdeleyi kesme, kâğıdı yırtma, kapakları açma; her açılışın kendi sesi, parçacıkları ve kamera sarsıntısı var.',
+        'Oyuncakları öğütücüde “Neşe”ye çevirip geliştirme ağacında harcama: aletler, hızlı eller, elf yardımcılar, şanslı makineler.',
+        'Bacadaki kapaktan beş kat aşağı kazma: çatı katı, oyuncak atölyesi, buz mahzeni, kazan dairesi, zemin kat; hediye dağı kazdıkça eriyor.',
+        'Özel hediyeler: kar fırtınası yıldızları, patlayan, iç içe, kilitli ve kaçan kutular; şans makinesi, elf istekleri ve oyuncak koleksiyonu.',
+        'Sonu olan, otomatik kaydedilen bir ilerleme; İngilizce ve Türkçe, klavye/fare ve gamepad desteği.',
+      ],
+      en: [
+        'Unwrapping by hand: cut the ribbon, tear the paper, open the flaps; every open has its own sound, particles and camera shake.',
+        'Toys ground into “Joy” at a grinder and spent on an upgrade tree: tools, faster hands, elf helpers, lucky machines.',
+        'Digging five floors down through a chimney hatch: attic, toy workshop, ice cellar, boiler room, ground floor; the mountain of presents melts as you dig.',
+        'Special presents: snowstorm stars, exploding, nested, locked and runaway boxes; a lucky slot machine, elf requests and a toy collection.',
+        'A finite run with an ending and automatic saves; English and Turkish, keyboard/mouse and gamepad.',
+      ],
+    },
+    facts: [
+      { label: { tr: 'Tür', en: 'Genre' }, value: { tr: 'Artımlı · Simülasyon', en: 'Incremental · Simulation' } },
+      { label: { tr: 'Oyuncu', en: 'Players' }, value: { tr: 'Tek oyuncu', en: 'Single player' } },
+      { label: { tr: 'Kontrol', en: 'Input' }, value: { tr: 'Klavye/fare, gamepad', en: 'Keyboard/mouse, gamepad' } },
+      { label: { tr: 'Sürüm', en: 'Version' }, value: { tr: 'v1.0.0', en: 'v1.0.0' } },
+    ],
+  },
+  kapalicarsi: {
+    slug: 'kapalicarsi',
+    role: solo,
+    systems: {
+      tr: [
+        'Oda koduyla port açmadan çevrim içi ya da LAN üzerinden 6 oyuncuya kadar 3v3 maç.',
+        'Saklama evresi: takım parasını üç bölgedeki tezgâhlara saklıyor; yerleri yalnızca kendi takımı biliyor.',
+        'Arama evresi: çarşı yüzlerce NPC ile doluyor; oyuncular NPC hızında yürüyor, koşmak, silah çekmek ya da tezgâhları tek tek aramak seni ele veriyor.',
+        'Köşe satıcılarından verici, çelik yelek, kılık, mermi ve tuzaklı kese; yanlış atışta kalabalık paniğe kapılıp haritada kırmızı bir halka yanıyor.',
+        'İçten dışa daralan oyun alanı ve Kapalıçarşı’nın gerçek planından çıkarılmış harita: tonozlu sokaklar, Cevahir ve Sandal bedestenleri.',
+      ],
+      en: [
+        '3v3 matches for up to 6 players, online with a room code and no port forwarding, or over LAN.',
+        'Hide phase: each team stashes its money in stalls across three zones; only the team knows where.',
+        'Search phase: the bazaar fills with hundreds of NPCs; players walk at NPC speed, and running, drawing a weapon or searching stall by stall gives you away.',
+        'Corner vendors sell a transmitter, a steel vest, a disguise, ammo and a trapped pouch; a wrong shot panics the crowd and lights a red circle on the map.',
+        'A play area that closes from the inside out, on a map cut from the Grand Bazaar’s real plan: vaulted streets, the Cevahir and Sandal bedestens.',
+      ],
+    },
+    facts: [
+      { label: { tr: 'Tür', en: 'Genre' }, value: { tr: 'Saklambaç · Sosyal çıkarım', en: 'Hide-and-seek · Social deduction' } },
+      { label: { tr: 'Oyuncu', en: 'Players' }, value: { tr: '3v3, çevrim içi · LAN', en: '3v3, online · LAN' } },
+      { label: { tr: 'Platform', en: 'Platform' }, value: { tr: 'Windows · macOS', en: 'Windows · macOS' } },
+      { label: { tr: 'Durum', en: 'Status' }, value: { tr: 'Geliştirmede · v0.1.0', en: 'In development · v0.1.0' } },
+    ],
+    context: {
+      tr: 'Seviye ve dünya tasarımı dersi projesi; geliştirme sürüyor.',
+      en: 'Course project in level and world design; development is ongoing.',
+    },
+  },
   'son-hasat': {
     slug: 'son-hasat',
     role: solo,

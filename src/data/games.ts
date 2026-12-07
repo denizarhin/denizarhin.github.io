@@ -1,26 +1,5 @@
-import type { ImageMetadata } from 'astro';
-
-// Screenshots and covers: downloaded from each game's itch.io page (img.itch.zone), 2026-11-20.
-import sh1 from '../assets/games/son-hasat/s1.jpg';
-import sh3 from '../assets/games/son-hasat/s3.jpg';
-import sh4 from '../assets/games/son-hasat/s4.jpg';
-import sh5 from '../assets/games/son-hasat/s5.jpg';
-import sh6 from '../assets/games/son-hasat/s6.jpg';
-import eggous from '../assets/games/eggous/s1.jpg';
-import polar from '../assets/games/polar-clash/s1.png';
-import takipci from '../assets/games/takipci-avi/s1.png';
-import shadebound from '../assets/games/shadebound/s1.png';
-import aeternus from '../assets/games/aeternus-depth/s1.png';
-import eggous2 from '../assets/games/eggous/s2.jpg';
-import eggous3 from '../assets/games/eggous/s3.jpg';
-import polar2 from '../assets/games/polar-clash/s2.png';
-import polar3 from '../assets/games/polar-clash/s3.png';
-import takipci2 from '../assets/games/takipci-avi/s2.png';
-import takipci3 from '../assets/games/takipci-avi/s3.png';
-import shadebound2 from '../assets/games/shadebound/s2.png';
-import shadebound3 from '../assets/games/shadebound/s3.png';
-import aeternus2 from '../assets/games/aeternus-depth/s2.png';
-import aeternus3 from '../assets/games/aeternus-depth/s3.png';
+// Games, in the order the site shows them. Images come from src/data/images.ts
+// (cover first, then screenshots), downloaded from each game's itch.io page.
 
 type Text = { tr: string; en: string };
 
@@ -30,54 +9,67 @@ export interface Game {
   itch: string;
   source?: string;
   inDevelopment?: boolean;
-  /** The game's own colour, sampled from its screenshots. Accents only; the CTA stays blue. */
+  /** The game's own colour, sampled from its art. Accents only; the CTA stays blue. */
   hue: string;
   tags: { tr: string[]; en: string[] };
   pitch: Text;
-  thumb: ImageMetadata;
-  thumbAlt: Text;
-  /** Extra screenshots cycled on card hover. */
-  gallery?: ImageMetadata[];
+  /** Download size shown beside the play button, from itch.io. */
+  download: string;
 }
 
 export interface FeaturedGame extends Game {
-  shots: { src: ImageMetadata; alt: Text }[];
-  download: string;
   facts: { label: Text; value: Text }[];
 }
 
 export const featured: FeaturedGame = {
-  slug: 'son-hasat',
-  title: 'Son Hasat',
-  itch: 'https://d3xs.itch.io/son-hasat',
-  hue: '#b69cff',
+  slug: 'too-many-presents',
+  title: 'Too Many Presents',
+  itch: 'https://d3xs.itch.io/too-many-presents',
+  hue: '#f5c04a',
   tags: {
-    tr: ['Birinci şahıs', 'Gerilim · Bulmaca', '1–4 oyuncu, LAN co-op', 'Unity'],
-    en: ['First-person', 'Tension · Puzzle', '1–4 players, LAN co-op', 'Unity'],
+    tr: ['Birinci şahıs', 'Artımlı · Rahatlatıcı', 'Tek oyuncu', 'Unity'],
+    en: ['First-person', 'Incremental · Cozy', 'Single player', 'Unity'],
   },
   pitch: {
-    tr: 'Sisli bir adada mahsur kalan oyuncular, yeraltı ve rüya bölgelerinde bulmaca çözerek ilerliyor. Arkadaşlarınla LAN üzerinden ya da tek başına oynanıyor.',
-    en: 'Stranded on a foggy island, players push through underground and dream areas by solving puzzles. Play with friends over LAN, or alone.',
+    tr: 'Noel Baba, Noel arifesinde hediye fabrikasına kilitlendi; anahtar beş kat aşağıda, hediye yığınının dibindeki Altın Hediye’de. Paketleri aç, oyuncakları neşeye çevir, geliştir ve kazarak in.',
+    en: 'Santa is locked in his gift factory on Christmas Eve, and the key is in the Golden Gift at the bottom of a pile five floors down. Unwrap, turn toys into Joy, upgrade, and dig your way down.',
   },
-  download: 'Windows · 142 MB',
+  download: 'Windows · 72 MB',
   facts: [
-    { label: { tr: 'Tür', en: 'Genre' }, value: { tr: 'Gerilim · Bulmaca', en: 'Tension · Puzzle' } },
-    { label: { tr: 'Oyuncu', en: 'Players' }, value: { tr: '1–4, LAN co-op', en: '1–4, LAN co-op' } },
-    { label: { tr: 'Bakış', en: 'View' }, value: { tr: 'Birinci şahıs', en: 'First-person' } },
+    { label: { tr: 'Tür', en: 'Genre' }, value: { tr: 'Artımlı · Simülasyon', en: 'Incremental · Simulation' } },
+    { label: { tr: 'Oyuncu', en: 'Players' }, value: { tr: 'Tek oyuncu', en: 'Single player' } },
+    { label: { tr: 'Kontrol', en: 'Input' }, value: { tr: 'Klavye/fare, gamepad', en: 'Keyboard/mouse, gamepad' } },
     { label: { tr: 'Motor', en: 'Engine' }, value: { tr: 'Unity', en: 'Unity' } },
-  ],
-  thumb: sh4,
-  thumbAlt: { tr: 'Son Hasat ana menüsü', en: 'Son Hasat main menu' },
-  shots: [
-    { src: sh4, alt: { tr: 'Ana menü: kamp ateşi başında iki korkuluk figürü', en: 'Main menu: two scarecrow figures around a campfire' } },
-    { src: sh1, alt: { tr: 'Mor sis içinde dev mantarlar arasında bir figür', en: 'A figure among giant mushrooms in purple fog' } },
-    { src: sh5, alt: { tr: 'Mantar evlerin arasından geçen taş patika', en: 'A stone path between mushroom houses' } },
-    { src: sh6, alt: { tr: 'Gece karanlık denizde bir kayıkta oturan figür', en: 'A figure sitting in a rowboat on a dark sea at night' } },
-    { src: sh3, alt: { tr: 'Mavi kristallerin aydınlattığı karanlık bir mağara', en: 'A dark cave lit by blue crystals' } },
   ],
 };
 
 export const games: Game[] = [
+  {
+    slug: 'kapalicarsi',
+    title: 'Kapalıçarşı',
+    itch: 'https://d3xs.itch.io/kapalicarsi',
+    source: 'https://github.com/d3xsz/Kapalicarsi',
+    inDevelopment: true,
+    hue: '#e5484d',
+    tags: { tr: ['3v3 saklambaç', 'Çevrim içi · LAN', '6 oyuncuya kadar'], en: ['3v3 hide-and-seek', 'Online · LAN', 'Up to 6 players'] },
+    pitch: {
+      tr: 'Kapalıçarşı’nın gerçek planından çıkarılmış haritada iki takım parasını tezgâhlara saklıyor, sonra kalabalığa karışıp rakibin parasını arıyor.',
+      en: 'On a map cut from the Grand Bazaar’s real plan, two teams hide their money in the stalls, then blend into the crowd to hunt down the other team’s.',
+    },
+    download: 'Windows · macOS',
+  },
+  {
+    slug: 'son-hasat',
+    title: 'Son Hasat',
+    itch: 'https://d3xs.itch.io/son-hasat',
+    hue: '#b69cff',
+    tags: { tr: ['Birinci şahıs', 'Gerilim · Bulmaca', '1–4 oyuncu, LAN co-op'], en: ['First-person', 'Tension · Puzzle', '1–4 players, LAN co-op'] },
+    pitch: {
+      tr: 'Sisli bir adada mahsur kalan oyuncular, yeraltı ve rüya bölgelerinde bulmaca çözerek ilerliyor. Arkadaşlarınla LAN üzerinden ya da tek başına oynanıyor.',
+      en: 'Stranded on a foggy island, players push through underground and dream areas by solving puzzles. Play with friends over LAN, or alone.',
+    },
+    download: 'Windows · 142 MB',
+  },
   {
     slug: 'eggous',
     title: 'Eggous',
@@ -89,9 +81,7 @@ export const games: Game[] = [
       tr: 'Oyuncular yuvaya ulaşmak için saman balyalarını üst üste diziyor; aralarında gizli bir sabotajcı var.',
       en: 'Players stack hay bales to build a path to the nest, with a secret saboteur among them.',
     },
-    thumb: eggous,
-    gallery: [eggous2, eggous3],
-    thumbAlt: { tr: 'Uçan bir adada saman balyası merdiveni', en: 'A hay-bale staircase on a floating island' },
+    download: 'Windows · 47 MB',
   },
   {
     slug: 'polar-clash',
@@ -104,9 +94,7 @@ export const games: Game[] = [
       tr: 'Arenanın iki yanında birer mıknatıs: ipini kullanıp topları çek, it ve rakibinin tarafına gönder.',
       en: 'A magnet on each side of the arena: use your rope to pull and push the balls over to your rival’s side.',
     },
-    thumb: polar,
-    gallery: [polar2, polar3],
-    thumbAlt: { tr: 'Neon arenada kırmızı ve mavi mıknatıslar', en: 'Red and blue magnets in a neon arena' },
+    download: 'Windows · 48 MB',
   },
   {
     slug: 'takipci-avi',
@@ -118,9 +106,7 @@ export const games: Game[] = [
       tr: 'Biri Influencer olup fareyle kalp topluyor, diğeri Hacker olup klavyeyle pop-up yağdırıyor. Her turda roller değişiyor.',
       en: 'One player is the Influencer collecting hearts with the mouse, the other a Hacker flooding the screen with pop-ups. Roles swap every round.',
     },
-    thumb: takipci,
-    gallery: [takipci2, takipci3],
-    thumbAlt: { tr: 'Kalpler ve pop-up pencerelerle dolu bir akış', en: 'A feed full of hearts and pop-up windows' },
+    download: 'Windows · 52 MB',
   },
   {
     slug: 'shadebound',
@@ -132,9 +118,7 @@ export const games: Game[] = [
       tr: 'İnsan ve gölge formu arasında geçerek güvenlik kameralarına yakalanmadan ilerle.',
       en: 'Switch between human and shadow form to slip past the security cameras.',
     },
-    thumb: shadebound,
-    gallery: [shadebound2, shadebound3],
-    thumbAlt: { tr: 'Gece sokakta güvenlik kamerası ve SHADEBOUND logosu', en: 'A night street with a security camera and the SHADEBOUND logo' },
+    download: 'Windows · 31 MB',
   },
   {
     slug: 'aeternus-depth',
@@ -146,8 +130,6 @@ export const games: Game[] = [
       tr: 'Mariana Çukuru’na inen bir dalgıç zindanları temizleyip Cthulhu ile yüzleşiyor; oyun izometrik, 2D ve FPS kamera arasında geçiyor.',
       en: 'A diver descends the Mariana Trench, clears its dungeons and faces Cthulhu, switching between isometric, 2D and FPS cameras.',
     },
-    thumb: aeternus,
-    gallery: [aeternus2, aeternus3],
-    thumbAlt: { tr: 'Dalgıç ve Aeternus Depth başlık ekranı', en: 'A diver on the Aeternus Depth title screen' },
+    download: 'Windows · 151 MB',
   },
 ];

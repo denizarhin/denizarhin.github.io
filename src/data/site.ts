@@ -15,7 +15,7 @@ export const t = {
     htmlTitle: 'Deniz Arhın · Oyun geliştirici',
     role: 'Oyun geliştirici',
     metaDescription:
-      'Deniz Arhın: Beykent Üniversitesi Dijital Oyun Tasarımı son sınıf öğrencisi. Unity ile çok oyunculu oyunlar ve hızlı prototipler. Son Hasat, Eggous, Polar Clash ve diğerleri.',
+      'Deniz Arhın: Beykent Üniversitesi Dijital Oyun Tasarımı son sınıf öğrencisi. Unity ile çok oyunculu oyunlar ve hızlı prototipler. Too Many Presents, Kapalıçarşı, Son Hasat ve diğerleri.',
     nav: { games: 'Oyunlar', about: 'Hakkımda', contact: 'İletişim' },
     skip: 'İçeriğe geç',
     tagline:
@@ -33,7 +33,7 @@ export const t = {
     pause: 'Durdur',
     resume: 'Oynat',
     stagesHeading: 'Diğer oyunlar',
-    stagesIntro: 'Hepsi Windows için, itch.io’dan ücretsiz indirilebilir.',
+    stagesIntro: 'Hepsi itch.io’dan ücretsiz indirilebilir.',
     withPartner: 'ile birlikte',
     inDev: 'Geliştirmede',
     contactHeading: 'İletişim',
@@ -43,6 +43,7 @@ export const t = {
     footer: 'Tüm oyun görselleri ilgili oyunların itch.io sayfalarından.',
     langSwitch: 'Dil',
     details: 'Detaylar',
+    coverAlt: 'kapak görseli',
     mpHeading: 'Çok oyunculu sistemler',
     mpText: 'Son Hasat’ta 1–4 oyuncu aynı yerel ağda buluşuyor: host lobiyi açıyor, arkadaşları IP adresiyle katılıyor, herkes hazır olunca bölüm başlıyor. Ağ tarafı Netcode for GameObjects ile; Eggous’ta ise 2–8 kişilik çevrim içi oturumlar Photon ile.',
     mpCaption: 'Lobi akışının canlandırması',
@@ -58,7 +59,7 @@ export const t = {
     htmlTitle: 'Deniz Arhın · Game developer',
     role: 'Game developer',
     metaDescription:
-      'Deniz Arhın: final-year Digital Game Design student at Beykent University. Multiplayer games and fast prototypes in Unity. Son Hasat, Eggous, Polar Clash and more.',
+      'Deniz Arhın: final-year Digital Game Design student at Beykent University. Multiplayer games and fast prototypes in Unity. Too Many Presents, Kapalıçarşı, Son Hasat and more.',
     nav: { games: 'Games', about: 'About', contact: 'Contact' },
     skip: 'Skip to content',
     tagline:
@@ -76,7 +77,7 @@ export const t = {
     pause: 'Pause',
     resume: 'Play',
     stagesHeading: 'More games',
-    stagesIntro: 'All for Windows, free to download on itch.io.',
+    stagesIntro: 'All free to download on itch.io.',
     withPartner: 'with',
     inDev: 'In development',
     contactHeading: 'Contact',
@@ -86,6 +87,7 @@ export const t = {
     footer: 'All game images are from each game’s itch.io page.',
     langSwitch: 'Language',
     details: 'Details',
+    coverAlt: 'cover art',
     mpHeading: 'Multiplayer systems',
     mpText: 'In Son Hasat, 1–4 players meet on the same local network: the host opens a lobby, friends join by IP, and the chapter starts once everyone is ready. Networking runs on Netcode for GameObjects; Eggous runs 2–8 player online sessions on Photon.',
     mpCaption: 'An illustration of the lobby flow',

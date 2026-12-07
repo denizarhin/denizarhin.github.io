@@ -5,12 +5,30 @@ import Header from './Header.astro';
 import LobbyDemo from './lobby/LobbyDemo';
 import { profile, t, type Lang } from '../data/site';
 import { featured, games } from '../data/games';
+import { coverFor, shotsFor } from '../data/images';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = t[lang];
+// Cover first, then the screenshots
+// (the strip holds five; the full set lives on the game's own page)
+const featuredFrames = [coverFor(featured.slug), ...shotsFor(featured.slug).slice(0, 4)];
+const cardFrames = (slug: string) => [coverFor(slug), ...shotsFor(slug).slice(0, 4)];
+// Grid rhythm on a 6-column grid: rows of 2 wide cards and 3 narrow ones,
+// alternating; a short last row widens to fill it
+const spans = (() => {
+  const out: number[] = [];
+  let left = games.length;
+  for (let row = 0; left > 0; row++) {
+    const want = row % 2 === 0 ? 2 : 3;
+    const n = Math.min(want, left);
+    for (let k = 0; k < n; k++) out.push(6 / n);
+    left -= n;
+  }
+  return out;
+})();
 const gameHref = (slug: string) => (lang === 'tr' ? `/oyunlar/${slug}/` : `/en/games/${slug}/`);
 const contacts = [
   { key: 'email', label: s.email, href: profile.email ? `mailto:${profile.email}` : '', icon: 'mail' as const, detail: profile.email },
@@ -25,9 +43,9 @@ const contacts = [
 <main id="main">
   <section class="hero" id="top">
     <div class="backdrop" aria-hidden="true">
-      {featured.shots.map((shot, i) => (
+      {featuredFrames.map((src, i) => (
         <div class="bd" data-bd={i} data-active={i === 0 ? '' : undefined}>
-          <Image src={shot.src} alt="" widths={[480]} sizes="480px" loading={i === 0 ? 'eager' : 'lazy'} />
+          <Image src={src} alt="" widths={[480]} sizes="480px" loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
       ))}
     </div>
@@ -46,10 +64,10 @@ const contacts = [
 
     <article class="featured" aria-labelledby="featured-title" data-attract style={`--hue: ${featured.hue}`}>
       <div class="screen" aria-roledescription="carousel" aria-label={featured.title}>
-        {featured.shots.map((shot, i) => (
-          <figure class="shot" data-shot={i} data-active={i === 0 ? '' : undefined}
+        {featuredFrames.map((src, i) => (
+          <figure class="shot" data-shot={i} data-active={i === 0 ? '' : undefined} data-cover={i === 0 || undefined}
             aria-hidden={i === 0 ? undefined : 'true'}>
-            <Image src={shot.src} alt={shot.alt[lang]} widths={[640, 960, 1280]}
+            <Image src={src} alt={i === 0 ? `${featured.title}: ${s.coverAlt}` : s.shotLabel(i, featuredFrames.length - 1)} widths={[640, 960, 1280]}
               sizes="(min-width: 1100px) 860px, 100vw"
               loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
           </figure>
@@ -61,11 +79,11 @@ const contacts = [
         </button>
       </div>
       <div class="filmstrip">
-        {featured.shots.map((shot, i) => (
-          <button type="button" class="frame" data-pip={i}
-            aria-label={s.shotLabel(i + 1, featured.shots.length)}
+        {featuredFrames.map((src, i) => (
+          <button type="button" class="frame" data-pip={i} data-cover={i === 0 || undefined}
+            aria-label={i === 0 ? s.coverAlt : s.shotLabel(i, featuredFrames.length - 1)}
             aria-current={i === 0 ? 'true' : undefined}>
-            <Image src={shot.src} alt="" widths={[160, 240]} sizes="120px" loading="lazy" />
+            <Image src={src} alt="" widths={[160, 240]} sizes="120px" loading="lazy" />
           </button>
         ))}
       </div>
@@ -102,16 +120,14 @@ const contacts = [
       <p>{s.stagesIntro}</p>
     </div>
     <ul class="game-grid" role="list">
-      {games.map((g) => (
-        <li class="card" style={`--hue: ${g.hue}`} data-gallery>
+      {games.map((g, gi) => (
+        <li class="card" style={`--hue: ${g.hue}; --span: ${spans[gi]}`} data-gallery>
           <a class="card-media" href={gameHref(g.slug)} tabindex="-1" aria-hidden="true">
-            {[g.thumb, ...(g.gallery ?? [])].map((img, i) => (
+            {cardFrames(g.slug).map((img, i) => (
               <Image src={img} alt="" widths={[480, 720, 960]} sizes="(min-width: 900px) 46vw, 100vw"
-                loading="lazy" decoding={i === 0 ? 'auto' : 'async'} fetchpriority="low" data-frame={i} data-active={i === 0 ? '' : undefined} />
+                loading="lazy" decoding={i === 0 ? 'auto' : 'async'} fetchpriority="low" data-frame={i} data-cover={i === 0 || undefined} data-active={i === 0 ? '' : undefined} />
             ))}
-            {g.gallery && (
-              <span class="card-count" aria-hidden="true"><Icon name="images" size={14} /><span data-count>1</span>/{g.gallery.length + 1}</span>
-            )}
+            <span class="card-count" aria-hidden="true"><Icon name="images" size={14} /><span data-count>1</span>/{cardFrames(g.slug).length}</span>
           </a>
           <div class="card-body">
             <h3 class="card-title">
@@ -366,8 +382,7 @@ const contacts = [
   .section-head p { color: var(--text-2); }
 
   .game-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
-  .card { grid-column: span 2; }
-  .card:nth-child(-n + 2) { grid-column: span 3; }
+  .card { grid-column: span var(--span, 2); }
   .card {
     display: grid; grid-template-rows: auto 1fr;
     background: var(--surface);
@@ -387,6 +402,7 @@ const contacts = [
     opacity: 0; transition: opacity 450ms var(--ease-out);
   }
   .card-media :global(img[data-active]) { opacity: 1; }
+  .card-media :global(img[data-cover]), .shot[data-cover] :global(img), .frame[data-cover] :global(img) { object-position: center 8%; }
   .card-count {
     position: absolute; right: 12px; bottom: 12px;
     display: inline-flex; align-items: center; gap: 6px;
@@ -445,7 +461,7 @@ const contacts = [
   }
   @media (max-width: 860px) {
     .game-grid { grid-template-columns: 1fr; }
-    .card, .card:nth-child(-n + 2) { grid-column: auto; }
+    .card { grid-column: auto; }
   }
   @media (max-width: 560px) {
     .card-body { padding: 18px; }
