@@ -25,6 +25,10 @@ npm run preview  # serve the built site
 - Page layout and styles: `src/components/Home.astro`, `src/styles/global.css`
 - Design rules: `DESIGN.md`; product notes: `PRODUCT.md`
 
+## itch.io sync
+
+`npm run sync` (also run by every build and by the daily scheduled deploy) reads the itch.io profile at https://d3xs.itch.io. A newly published game appears on the site automatically with its cover, screenshots and the first paragraph of its description. To give it tags, a colour and a full write-up, add it to `src/data/games.ts` and `src/data/details.ts`; its images stay where the sync put them (`src/assets/games/<slug>/`, commit them to keep them).
+
 ## Restore point
 
 The git tag `ilk-hal` marks the approved design before later additions. To go back to it, restore the tree from that tag in a new commit.

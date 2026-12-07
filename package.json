@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "node scripts/sync-itch.mjs && astro build",
+    "preview": "astro preview",
+    "sync": "node scripts/sync-itch.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

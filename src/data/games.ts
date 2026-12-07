@@ -1,3 +1,6 @@
+import itch from './itch.json';
+import { hasCover } from './images';
+
 // Games, in the order the site shows them. Images come from src/data/images.ts
 // (cover first, then screenshots), downloaded from each game's itch.io page.
 
@@ -43,7 +46,7 @@ export const featured: FeaturedGame = {
   ],
 };
 
-export const games: Game[] = [
+const curated: Game[] = [
   {
     slug: 'kapalicarsi',
     title: 'Kapalıçarşı',
@@ -133,3 +136,22 @@ export const games: Game[] = [
     download: 'Windows · 151 MB',
   },
 ];
+
+// Games published on itch.io that are not written up above yet: added by
+// scripts/sync-itch.mjs (runs before every build and daily), shown first as the
+// newest, with their itch.io description, until they get a proper entry here.
+const AUTO_HUES = ['#7aa8ff', '#f59e6b', '#c18cff', '#5fd4b0', '#ffb84d'];
+const known = new Set([featured.slug, ...curated.map((g) => g.slug)]);
+const auto: Game[] = (itch as { slug: string; title: string; url: string; description: string }[])
+  .filter((g) => !known.has(g.slug) && hasCover(g.slug))
+  .map((g, i) => ({
+    slug: g.slug,
+    title: g.title,
+    itch: g.url,
+    hue: AUTO_HUES[i % AUTO_HUES.length],
+    tags: { tr: [], en: [] },
+    pitch: { tr: g.description, en: g.description },
+    download: '',
+  }));
+
+export const games: Game[] = [...auto, ...curated];

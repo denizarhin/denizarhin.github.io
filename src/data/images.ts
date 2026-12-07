@@ -18,6 +18,8 @@ const ORDER: Record<string, string[]> = {
   'son-hasat': ['s4.jpg', 's1.jpg', 's5.jpg', 's6.jpg', 's3.jpg'],
 };
 
+export const hasCover = (slug: string) => Boolean(bySlug[slug]?.cover);
+
 export function coverFor(slug: string): ImageMetadata {
   const cover = bySlug[slug]?.cover;
   if (!cover) throw new Error(`No cover.png for ${slug}`);

@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # daily, so a game published on itch.io appears without a push (08:00 Turkey time)
+  schedule:
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
