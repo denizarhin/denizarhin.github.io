@@ -5,7 +5,7 @@ import Header from './Header.astro';
 import LobbyDemo from './lobby/LobbyDemo';
 import { profile, t, type Lang } from '../data/site';
 import { featured, games } from '../data/games';
-import { coverFor, shotsFor } from '../data/images';
+import { coverFor, hasCover, shotsFor } from '../data/images';
 
 interface Props {
   lang: Lang;
@@ -29,6 +29,16 @@ const spans = (() => {
   }
   return out;
 })();
+// Ambient ground for the sections under the hero: the games' own covers,
+// blurred into pools of their colour, alternating sides down the page
+const AMBIENT = [
+  { slug: 'kapalicarsi', side: 'l', y: 0 },
+  { slug: 'son-hasat', side: 'r', y: 12 },
+  { slug: 'polar-clash', side: 'l', y: 34 },
+  { slug: 'takipci-avi', side: 'r', y: 50 },
+  { slug: 'aeternus-depth', side: 'l', y: 68 },
+  { slug: 'too-many-presents', side: 'r', y: 84 },
+].filter((a) => hasCover(a.slug));
 const gameHref = (slug: string) => (lang === 'tr' ? `/oyunlar/${slug}/` : `/en/games/${slug}/`);
 const contacts = [
   { key: 'email', label: s.email, href: profile.email ? `mailto:${profile.email}` : '', icon: 'mail' as const, detail: profile.email },
@@ -114,6 +124,14 @@ const contacts = [
     </div>
   </section>
 
+  <div class="lower">
+  <div class="ambient" aria-hidden="true">
+    {AMBIENT.map((a) => (
+      <Image src={coverFor(a.slug)} alt="" widths={[320]} sizes="320px" loading="lazy"
+        class={`amb amb--${a.side}`} style={`top: ${a.y}%`} />
+    ))}
+  </div>
+
   <section class="games" id="oyunlar" aria-labelledby="games-title">
     <div class="section-head">
       <h2 id="games-title">{s.stagesHeading}</h2>
@@ -180,6 +198,7 @@ const contacts = [
       ))}
     </ul>
   </section>
+  </div>
 </main>
 
 <footer class="foot">
@@ -363,6 +382,26 @@ const contacts = [
   .hint { color: var(--text-3); font-size: 0.875rem; }
 
   /* ---------- Sections ---------- */
+  /* ---------- Ambient ground under the hero ---------- */
+  .lower { position: relative; isolation: isolate; overflow: hidden; }
+  .ambient {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    /* fade in from the hero, out before the footer */
+    mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 260px), transparent 100%);
+  }
+  .ambient :global(.amb) {
+    position: absolute; width: 46vw; max-width: 760px; aspect-ratio: 5 / 4; height: auto; object-fit: cover;
+    filter: blur(90px) saturate(1.6); opacity: 0.45;
+  }
+  .ambient :global(.amb--l) { left: -14vw; }
+  .ambient :global(.amb--r) { right: -14vw; }
+  .ambient::after { content: ""; position: absolute; inset: 0; background: rgb(15 17 21 / 0.25); }
+  @media (max-width: 860px) {
+    .ambient :global(.amb) { width: 90vw; opacity: 0.36; }
+    .ambient :global(.amb--l) { left: -40vw; }
+    .ambient :global(.amb--r) { right: -40vw; }
+  }
+
   .mp {
     max-width: 1440px; margin: 0 auto;
     padding: 0 var(--gutter) clamp(72px, 9vw, 120px);
