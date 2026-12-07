@@ -22,7 +22,7 @@ const enPath = path ? (lang === 'en' ? path : altPath!) : '/en/';
 const trUrl = new URL(trPath, Astro.site).href;
 const enUrl = new URL(enPath, Astro.site).href;
 const canonical = lang === 'en' ? enUrl : trUrl;
-const ogImage = new URL('/og-2026-12.jpg', Astro.site).href;
+const ogImage = new URL('/og-collage.jpg', Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -51,7 +51,7 @@ const ogImage = new URL('/og-2026-12.jpg', Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Deniz Arhın, oyun geliştirici; Too Many Presents kapak görseli" />
+    <meta property="og:image:alt" content="Deniz Arhın, oyun geliştirici; sekiz oyununun kapaklarından bir kolaj" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
 
