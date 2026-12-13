@@ -22,7 +22,11 @@ const enPath = path ? (lang === 'en' ? path : altPath!) : '/en/';
 const trUrl = new URL(trPath, Astro.site).href;
 const enUrl = new URL(enPath, Astro.site).href;
 const canonical = lang === 'en' ? enUrl : trUrl;
-const ogImage = new URL('/og-collage-v2.jpg', Astro.site).href;
+const ogImage = new URL('/deniz-arhin-' + lang + '.jpg', Astro.site).href;
+const imageAlt = lang === 'tr' ? 'Deniz Arhın, oyun geliştiricisi, İstanbul' : 'Deniz Arhın, game developer, Istanbul';
+const shareDescription = description ?? (lang === 'tr'
+  ? 'Çok oyunculu oyunlar ve hızlı prototipler geliştiriyorum. Oyunlarımı, ekran görüntülerini ve geliştirme sürecimi keşfet.'
+  : 'I build multiplayer games and rapid prototypes. Explore my games, screenshots and development process.');
 ---
 <!doctype html>
 <html lang={lang}>
@@ -34,7 +38,7 @@ const ogImage = new URL('/og-collage-v2.jpg', Astro.site).href;
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    <meta name="theme-color" content="#0f1115" />
+    <meta name="theme-color" content="#090909" />
     {noindex ? <meta name="robots" content="noindex" /> : (
       <>
         <link rel="canonical" href={canonical} />
@@ -48,21 +52,25 @@ const ogImage = new URL('/og-collage-v2.jpg', Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Deniz Arhın" />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'tr_TR'} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Deniz Arhın, oyun geliştirici; oyun kapaklarından bir kolaj" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={shareDescription} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
   </head>
   <body>
     <slot />
