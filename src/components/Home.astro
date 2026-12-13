@@ -21,13 +21,14 @@ const featuredFrames = [coverFor(featured.slug), ...shotsFor(featured.slug).slic
 const cardFrames = (slug: string) => [coverFor(slug), ...shotsFor(slug).slice(0, 4)];
 const tr = lang === 'tr';
 const collection = [featured,...games];
+const allGameSlugs = collection.map(game => game.slug);
 const tools = [
-  ['Unity','too-many-presents','kapalicarsi','shadebound'],
-  ['C#','polar-clash','son-hasat','takipci-avi'],
+  ['Unity', ...allGameSlugs],
+  ['C#', ...allGameSlugs],
   ['Netcode for GameObjects','son-hasat'],
   ['Photon','eggous'],
-  ['GitHub', ...games.filter(g=>g.source).map(g=>g.slug)],
-  ['itch.io',...collection.map(g=>g.slug)]
+  ['GitHub', ...allGameSlugs],
+  ['itch.io', ...allGameSlugs]
 ];
 const skills = [
   [tr?'Ağ üzerinden oyun':'Networked play','Netcode for GameObjects · Photon','son-hasat'],
