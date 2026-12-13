@@ -18,56 +18,44 @@ const enHref = lang === 'en' ? Astro.url.pathname : altHref;
 
 <header class="site-header">
   <a class="brand" href={anchors === '' ? '#top' : home}>
-    <span class="brand-name">{profile.name}</span>
+    <span aria-hidden="true">✧</span><span class="visually-hidden">{profile.name}</span>
   </a>
   <nav class="nav" aria-label={lang === 'tr' ? 'Bölümler' : 'Sections'}>
-    <a href={`${anchors}#hakkimda`}>{s.nav.about}</a>
     <a href={`${anchors}#oyunlar`}>{s.nav.games}</a>
-    <a href={`${anchors}#iletisim`}>{s.nav.contact}</a>
+    <a class="skills" href={anchors+'#araclar'}>{lang==='tr'?'Yetenekler':'Skills'}</a>
+    <a href={`${anchors}#hakkimda`}>{s.nav.about}</a>
+    <a class="skills" href={anchors+'#uzmanlik'}>{lang==='tr'?'Uzmanlık':'Expertise'}</a>
+    <a class="skills" href={anchors+'#galeri'}>{lang==='tr'?'Galeri':'Gallery'}</a>
   </nav>
   <nav class="lang" aria-label={s.langSwitch}>
     <a href={trHref} lang="tr" hreflang="tr" aria-current={lang === 'tr' ? 'page' : undefined}>TR</a>
     <a href={enHref} lang="en" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
   </nav>
+  <button id="theme" aria-label={lang==='tr'?'Açık tema':'Light theme'} aria-pressed="false"><span aria-hidden="true">☼</span></button>
+  <a class="hello" href={anchors+'#iletisim'}>{s.nav.contact} ↗</a>
 </header>
-
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
+  const sync = () => {
+    const light = document.documentElement.classList.contains('light');
+    toggle.setAttribute('aria-pressed', String(light));
+    toggle.firstElementChild!.textContent = light ? '☾' : '☼';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#faf9f6' : '#090909');
+  };
+  sync();
+  toggle.onclick = () => {
+    const light = document.documentElement.classList.toggle('light');
+    sync();
+    try { localStorage.setItem('portfolio-theme',light?'light':'dark'); } catch {}
+  };
+</script>
 <style>
-  .site-header {
-    position: sticky; top: 0; z-index: 30;
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 16px;
-    padding: 14px var(--gutter);
-    background: rgb(15 17 21 / 0.94);
-    border-bottom: 1px solid var(--border);
-  }
-  .site-header a { text-decoration: none; }
-  .brand { display: inline-flex; align-items: baseline; gap: 8px; justify-self: start; }
-  .brand-name { font-weight: 650; font-size: 1.0625rem; letter-spacing: -0.01em; }
-  .nav { display: flex; gap: 4px; }
-  .nav a {
-    color: var(--text-2); font-size: 0.9375rem; font-weight: 500;
-    padding: 8px 14px; border-radius: var(--radius-sm);
-    transition: color 150ms, background-color 150ms;
-  }
-  .nav a:hover { color: var(--text); background: var(--surface-2); }
-  .lang {
-    justify-self: end;
-    display: flex; padding: 3px; gap: 2px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  }
-  .lang a {
-    font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em;
-    color: var(--text-3); padding: 5px 10px; border-radius: var(--radius-sm);
-    transition: color 150ms, background-color 150ms;
-  }
-  .lang a:hover { color: var(--text); }
-  .lang a[aria-current="page"] { background: var(--surface-3); color: var(--text); }
-
-  @media (max-width: 860px) {
-    .site-header { grid-template-columns: 1fr auto; row-gap: 6px; padding-block: 10px 6px; }
-    .nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; margin-inline: -14px; }
-    .nav a { padding: 10px 14px; }
-  }
+.site-header { position:sticky;top:14px;z-index:30;display:flex;align-items:center;width:max-content;max-width:calc(100% - 16px);margin:0 auto;padding:6px;gap:6px;border-radius:50px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 85%,transparent);backdrop-filter:blur(18px);box-shadow:0 6px 24px #0002;font-size:13px }
+nav{display:flex}
+a,button{display:grid;place-items:center;text-decoration:none;color:var(--text-2);padding:8px 13px;border-radius:30px;white-space:nowrap}
+a.active,a:hover,button:hover,[aria-current],.hello{color:var(--text);background:var(--surface-3)}
+.brand,button{width:35px;height:35px;padding:0;border:1px solid var(--border-strong);font:24px/1 Georgia;color:var(--text);background:transparent;cursor:pointer}
+.lang a{padding:7px;font-size:11px}
+@media(max-width:820px){.skills{display:none}a{padding:8px}.site-header{gap:3px;font-size:12px}}
+@media(max-width:400px){.nav a:nth-child(3){display:none}}
 </style>

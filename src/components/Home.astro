@@ -1,11 +1,14 @@
 ---
+import { details } from '../data/details';
+import '../styles/experience.css';
+import portrait from '../assets/deniz.jpg';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import Header from './Header.astro';
 import LobbyDemo from './lobby/LobbyDemo';
 import { profile, t, type Lang } from '../data/site';
 import { featured, games } from '../data/games';
-import { coverFor, hasCover, shotsFor } from '../data/images';
+import { coverFor, shotsFor } from '../data/images';
 
 interface Props {
   lang: Lang;
@@ -16,29 +19,28 @@ const s = t[lang];
 // (the strip holds five; the full set lives on the game's own page)
 const featuredFrames = [coverFor(featured.slug), ...shotsFor(featured.slug).slice(0, 4)];
 const cardFrames = (slug: string) => [coverFor(slug), ...shotsFor(slug).slice(0, 4)];
-// Grid rhythm on a 6-column grid: rows of 2 wide cards and 3 narrow ones,
-// alternating; a short last row widens to fill it
-const spans = (() => {
-  const out: number[] = [];
-  let left = games.length;
-  for (let row = 0; left > 0; row++) {
-    const want = row % 2 === 0 ? 2 : 3;
-    const n = Math.min(want, left);
-    for (let k = 0; k < n; k++) out.push(6 / n);
-    left -= n;
-  }
-  return out;
-})();
-// Ambient ground for the sections under the hero: the games' own covers,
-// blurred into pools of their colour, alternating sides down the page
-const AMBIENT = [
-  { slug: 'kapalicarsi', side: 'l', y: 0 },
-  { slug: 'son-hasat', side: 'r', y: 12 },
-  { slug: 'polar-clash', side: 'l', y: 34 },
-  { slug: 'takipci-avi', side: 'r', y: 50 },
-  { slug: 'aeternus-depth', side: 'l', y: 68 },
-  { slug: 'too-many-presents', side: 'r', y: 84 },
-].filter((a) => hasCover(a.slug));
+const tr = lang === 'tr';
+const collection = [featured,...games];
+const tools = [
+  ['Unity','too-many-presents','kapalicarsi','shadebound'],
+  ['C#','polar-clash','son-hasat','takipci-avi'],
+  ['Netcode for GameObjects','son-hasat'],
+  ['Photon','eggous'],
+  ['GitHub', ...games.filter(g=>g.source).map(g=>g.slug)],
+  ['itch.io',...collection.map(g=>g.slug)]
+];
+const skills = [
+  [tr?'Ağ üzerinden oyun':'Networked play','Netcode for GameObjects · Photon','son-hasat'],
+  [tr?'Yerel çok oyunculu':'Local multiplayer',tr?'Fizik · Ortak klavye':'Physics · Shared keyboard','polar-clash'],
+  [tr?'Oyun mekanikleri':'Gameplay mechanics',tr?'Fizik · Sosyal çıkarım':'Physics · Social deduction','eggous'],
+  [tr?'Bölüm tasarımı':'Level design',tr?'Harita · Alan kontrolü':'Map layout · Area control','kapalicarsi'],
+].map(([title,tools,slug])=>({title,tools,game:games.find(g=>g.slug===slug)!}));
+const filters = [
+  [tr?'Tümü':'All', 'all'], [tr?'Çevrim içi / LAN':'Online / LAN','network'],
+  [tr?'Yerel':'Local','local'], [tr?'Tek oyuncu':'Single player','solo']
+];
+const category = (slug:string) => ['son-hasat','kapalicarsi','eggous'].includes(slug)?'network':
+  ['polar-clash','takipci-avi'].includes(slug)?'local':['shadebound','aeternus-depth'].includes(slug)?'solo':'other';
 const gameHref = (slug: string) => (lang === 'tr' ? `/oyunlar/${slug}/` : `/en/games/${slug}/`);
 const contacts = [
   { key: 'email', label: s.email, href: profile.email ? `mailto:${profile.email}` : '', icon: 'mail' as const, detail: profile.email },
@@ -51,27 +53,36 @@ const contacts = [
 <Header lang={lang} anchors="" altHref={lang === 'tr' ? '/en/' : '/'} />
 
 <main id="main">
+  <div class="opening" aria-hidden="true"><span>Deniz Arhın</span><output>000</output></div>
+  <div class="progress" aria-hidden="true"></div>
   <section class="hero" id="top">
-    <div class="backdrop" aria-hidden="true">
-      {featuredFrames.map((src, i) => (
-        <div class="bd" data-bd={i} data-active={i === 0 ? '' : undefined}>
-          <Image src={src} alt="" widths={[480]} sizes="480px" loading={i === 0 ? 'eager' : 'lazy'} />
-        </div>
-      ))}
-    </div>
+    <canvas aria-hidden="true"></canvas>
     <div class="intro">
-    <div class="player" id="hakkimda">
-      <h1 class="name"><span lang="tr">{profile.name}</span> <span class="handle">{s.role}</span></h1>
-      <p class="tagline">{s.tagline}</p>
+      <div class="player">
+        <div class="label" lang="tr">İstanbul</div>
+        <h1 lang="tr">{profile.name}</h1>
+        <div class="role"><em>{s.role}</em></div>
+        <p class="tagline">{s.tagline}</p>
+        <div class="links">
+          <a class="btn btn-primary" href="#oyunlar">{tr?'Oyunlarım':'My games'} ↓</a>
+          <a class="btn btn-secondary" href="#hakkimda">{s.nav.about}</a>
+          <a class="btn btn-secondary" href="#iletisim">{s.nav.contact} ↗</a>
+        </div>
+        <div class="social"><a href={profile.itch}>itch.io ↗</a><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a></div>
+      </div>
+      <div class="portrait-wrap">
+        <figure class="poster">
+          <Image src={portrait} alt={profile.name} widths={[360,640]} sizes="(max-width:740px) 57vw, 33vw" loading="eager" fetchpriority="high" quality={92} />
+        </figure>
+      </div>
     </div>
-    <div class="about">
-      {s.about.map((p) => <p>{p}</p>)}
-      <ul class="links" role="list">
-        <li><a class="btn btn-secondary" href={profile.itch}><Icon name="gamepad" /> itch.io</a></li>
-        <li><a class="btn btn-secondary" href={profile.github}><Icon name="code" /> GitHub</a></li>
-      </ul>
+    <a class="down label" href="#oyunlar">↓ &nbsp; {tr?'Kaydır':'Scroll'}</a>
+  </section>
+  <section class="games" id="oyunlar" aria-labelledby="games-title">
+    <div class="section-head">
+      <span class="label">01 / {s.featuredHeading}</span>
+      <h2 id="games-title">{tr?'Oyunlarım':'My games'}</h2>
     </div>
-
     <article class="featured" aria-labelledby="featured-title" data-attract style={`--hue: ${featured.hue}`}>
       <div class="screen" aria-roledescription="carousel" aria-label={featured.title}>
         {featuredFrames.map((src, i) => (
@@ -79,7 +90,7 @@ const contacts = [
             aria-hidden={i === 0 ? undefined : 'true'}>
             <Image src={src} alt={i === 0 ? `${featured.title}: ${s.coverAlt}` : s.shotLabel(i, featuredFrames.length - 1)} widths={[640, 960, 1280]}
               sizes="(min-width: 1100px) 860px, 100vw"
-              loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+              loading={i === 0 ? 'eager' : 'lazy'}  />
           </figure>
         ))}
         <button class="screen-pause" type="button" data-pause
@@ -121,25 +132,14 @@ const contacts = [
         <p class="pitch">{featured.pitch[lang]}</p>
       </div>
     </article>
+    <div class="catalog">
+      <h3>{s.stagesHeading}</h3>
+      <div class="filters" hidden>{filters.map(([label,key])=><button data-filter={key} aria-pressed={key==='all'?'true':'false'}>{label}</button>)}</div>
     </div>
-  </section>
-
-  <div class="lower">
-  <div class="ambient" aria-hidden="true">
-    {AMBIENT.map((a) => (
-      <Image src={coverFor(a.slug)} alt="" widths={[320]} sizes="320px" loading="lazy"
-        class={`amb amb--${a.side}`} style={`top: ${a.y}%`} />
-    ))}
-  </div>
-
-  <section class="games" id="oyunlar" aria-labelledby="games-title">
-    <div class="section-head">
-      <h2 id="games-title">{s.stagesHeading}</h2>
-      <p>{s.stagesIntro}</p>
-    </div>
+    <p class="availability">{s.stagesIntro}</p>
     <ul class="game-grid" role="list">
-      {games.map((g, gi) => (
-        <li class="card" style={`--hue: ${g.hue}; --span: ${spans[gi]}`} data-gallery>
+      {games.map((g) => (
+        <li class="card" style={`--hue: ${g.hue}`} data-gallery data-category={category(g.slug)}>
           <a class="card-media" href={gameHref(g.slug)} tabindex="-1" aria-hidden="true">
             {cardFrames(g.slug).map((img, i) => (
               <Image src={img} alt="" widths={[480, 720, 960]} sizes="(min-width: 900px) 46vw, 100vw"
@@ -157,6 +157,7 @@ const contacts = [
             </ul>
             <p class="card-pitch">{g.pitch[lang]}</p>
             <div class="card-actions">
+              {details[g.slug] && <button class="btn btn-secondary" data-case={g.slug}>{s.details} ↗</button>}
               <a class="btn btn-secondary" href={g.itch}><Icon name="play" size={14} /> {s.play}<span class="visually-hidden">: {g.title}</span></a>
               {g.source
                 ? <a class="btn btn-ghost" href={g.source}><Icon name="code" size={16} /> {s.source}<span class="visually-hidden">: {g.title}</span></a>
@@ -168,10 +169,50 @@ const contacts = [
     </ul>
   </section>
 
+  <section id="araclar" class="stack">
+    <div class="ticker" aria-hidden="true">{[0,1].map(()=> <div>{tools.map(([tool])=><span>✧ &nbsp; {tool}</span>)}</div>)}</div>
+    <div class="section-head">
+      <span class="label">02 / {tr?'Yetenekler':'Skills'}</span>
+      <h2>{tr?'Kullandığım':'My development'} <em>{tr?'araçlar':'tools'}</em></h2>
+    </div>
+    <div class="tool-grid">{tools.map(([tool,...slugs],i)=>
+      <details name="tool"><summary><small>0{i+1}</small>{tool}</summary>
+      {slugs.map(slug=><a href={gameHref(slug)}>{collection.find(g=>g.slug===slug)?.title} ↗</a>)}</details>)}</div>
+  </section>
+  <section id="hakkimda" class="bio">
+    <div class="about-row">
+    <div class="section-head">
+      <span class="label">03 / {s.nav.about}</span>
+      <h2>Deniz <em>Arhın</em></h2>
+      {s.about.map(p=><p>{p}</p>)}
+    </div>
+    <div class="lanyard">
+      <button aria-label={tr?'Kimlik kartını çevir':'Flip the badge'} class="badge-card" aria-pressed="false">
+        <span class="face"><span class="label">D3XS</span><b>✧</b><em>Deniz Arhın</em><span>{s.role}</span></span>
+        <span class="face back"><span class="label">İstanbul</span><em>İstanbul Beykent Üniversitesi</em><span>{tr?'Dijital Oyun Tasarımı':'Digital Game Design'}</span></span>
+      </button>
+    </div></div>
+    <div class="section-head" id="uzmanlik">
+      <span class="label">04 / {tr?'Uzmanlık':'Expertise'}</span>
+      <h2>{tr?'Oyun':'Game'} <em>{tr?'geliştirme':'development'}</em></h2>
+    </div>
+    {skills.map(({title,tools,game},i)=>(
+      <details name="skills" open={i===0}>
+        <summary><small>0{i+1}</small>{title}<small>{tools}</small></summary>
+        <div class="example">
+          <p>{i===0 ? s.mpText : game.slug==='kapalicarsi'
+            ? (tr ? 'Kapalıçarşı’nın gerçek planını temel alarak Cevahir ve Sandal bedestenlerini tonozlu sokaklarla bağladım. Oyun alanı daraldıkça takımların kullanabileceği rotalar azalıyor.' : 'I used the real Grand Bazaar floor plan to connect the Cevahir and Sandal bedestens with vaulted streets. As the play area shrinks, teams have fewer routes to choose from.')
+            : game.pitch[lang]}</p>
+          <a href={gameHref(game.slug)}><Image src={coverFor(game.slug)} width={180} alt="" />{game.title} ↗</a>
+        </div>
+      </details>
+    ))}
+  </section>
   <section class="mp" aria-labelledby="mp-title">
     <div class="mp-copy section-head">
+      <span class="label">05 / Demo</span>
       <h2 id="mp-title">{s.mpHeading}</h2>
-      <p>{s.mpText}</p>
+      <p>Son Hasat · {tr?'Yerel ağda 1–4 oyuncu':'1–4 players over LAN'}</p>
     </div>
     <figure class="mp-demo" id="lobby-demo">
       <div class="mp-slot"><LobbyDemo client:only="react" lang={lang} /></div>
@@ -179,11 +220,31 @@ const contacts = [
     </figure>
   </section>
 
+  <section id="galeri">
+    <div class="orbit">
+      <div class="section-head"><span class="label">06 / {tr?'Galeri':'Gallery'}</span>
+        <h2>{tr?'Oyun içi':'In-game'} <em>{tr?'kareler':'shots'}</em></h2>
+        <button class="btn btn-secondary" data-browse>{tr?'Galeriyi aç':'Open gallery'} ↗</button>
+      </div>
+      {[0,1].map(side=><div class="rail">{collection.filter(g=>shotsFor(g.slug).length).filter((_,i)=>i%2===side).map(g=>(
+        <button data-shot-name={g.title} data-link={gameHref(g.slug)}><Image src={shotsFor(g.slug)[0]} width={1080} alt="" /><span>{g.title} ↗</span></button>
+      ))}</div>)}
+    </div>
+  </section>
+  <section class="credits">
+    <div class="section-head"><span class="label">07 / {tr?'Projeler':'Projects'}</span><h2>{tr?'Oyunlardaki':'Project'} <em>{tr?'rollerim':'roles'}</em></h2></div>
+    <div class="roles">{collection.filter(g=>details[g.slug]).map(g=><a href={gameHref(g.slug)}><Image src={coverFor(g.slug)} width={480} alt=""/><em>{g.title} ↗</em><p>{details[g.slug].role[lang]}</p></a>)}</div>
+  </section>
   <section class="contact" id="iletisim" aria-labelledby="contact-title">
     <div class="section-head">
-      <h2 id="contact-title">{s.contactHeading}</h2>
+      <h2 id="contact-title">{tr?'Birlikte oyun':'Let’s make a game'} <em>{tr?'yapalım':'together'}</em></h2>
       <p>{s.contactIntro}</p>
     </div>
+    <a class="calling-card" href={'mailto:'+profile.email}>
+      <span class="label">D3XS &nbsp; / &nbsp; {s.role}</span>
+      <em>{profile.name}</em>
+      <span>{profile.email} ↗</span>
+    </a>
     <ul class="contact-list" role="list">
       {contacts.map((c) => (
         <li>
@@ -198,7 +259,28 @@ const contacts = [
       ))}
     </ul>
   </section>
+  <div class="dock">
+    <a href="#top" aria-label={tr?'Başa dön':'Back to top'}>↑</a>
   </div>
+  {games.filter(g=>details[g.slug]).map(g=>
+    <dialog class="case" id={'case-'+g.slug} aria-label={g.title}>
+      <form method="dialog"><button aria-label={s.close}>×</button></form>
+      <div class="case-grid">
+        <Image src={coverFor(g.slug)} alt="" width={780} loading="lazy"/>
+        <section>
+          <span class="label">{s.roleHeading}</span>
+          <h2><em>{g.title}</em></h2>
+          <p>{details[g.slug].role[lang]}</p>
+          <ul>{details[g.slug].systems[lang].slice(0,2).map(item=><li>{item}</li>)}</ul>
+          <a class="btn btn-primary" href={gameHref(g.slug)}>{tr?'Oyun sayfası':'Game page'} ↗</a>
+        </section>
+      </div>
+    </dialog>)}
+  <dialog id="viewer">
+    <form method="dialog"><button aria-label={s.close}>×</button></form>
+    <img alt="" />
+    <div><button data-step="-1" aria-label={s.prev}>←</button><a></a><button data-step="1" aria-label={s.next}>→</button></div>
+  </dialog>
 </main>
 
 <footer class="foot">
@@ -207,6 +289,8 @@ const contacts = [
 </footer>
 
 <script>
+  import '../scripts/portfolio';
+  import '../scripts/interactions';
   // Featured screenshots: slow crossfade loop, paused on hover/focus and under reduced motion
   const cab = document.querySelector<HTMLElement>('[data-attract]');
   if (cab) {
@@ -228,7 +312,7 @@ const contacts = [
         else el.setAttribute('aria-hidden', 'true');
       });
       dots.forEach((p, k) => (k === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
-      document.querySelectorAll<HTMLElement>('[data-bd]').forEach((el, k) => el.toggleAttribute('data-active', k === i));
+
     };
     const running = () => !userPaused && !hover && !document.hidden;
     const schedule = () => {
@@ -280,59 +364,57 @@ const contacts = [
 </script>
 
 <style>
-  /* ---------- Hero: cinematic backdrop from the featured game's current shot ---------- */
-  .hero { position: relative; isolation: isolate; overflow: hidden; }
-  .backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .bd { position: absolute; inset: -80px; opacity: 0; transition: opacity 1200ms var(--ease-out); }
-  .bd[data-active] { opacity: 1; }
-  .bd :global(img) { width: 100%; height: 100%; object-fit: cover; filter: blur(56px) saturate(1.4) brightness(1.15); }
-  .backdrop::after {
-    content: ""; position: absolute; inset: 0;
-    background:
-      radial-gradient(60% 70% at 18% 52%, rgb(15 17 21 / 0.55), transparent 70%),
-      linear-gradient(90deg, rgb(15 17 21 / 0.6) 0%, rgb(15 17 21 / 0) 55%),
-      linear-gradient(180deg, transparent 0%, transparent 55%, var(--bg) 100%);
-  }
 
-  /* ---------- Intro + featured ---------- */
-  .intro {
-    display: grid;
-    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.5fr);
-    grid-template-rows: 1fr auto auto 1fr;
-    grid-template-areas: ". feat" "player feat" "about feat" ". feat";
-    column-gap: clamp(32px, 4.5vw, 72px);
-    row-gap: 24px;
-    align-items: start;
-    max-width: 1440px; margin: 0 auto;
-    padding: clamp(28px, 4vw, 56px) var(--gutter) clamp(72px, 9vw, 120px);
+  .hero {position:relative;isolation:isolate;min-height:100svh;margin-top:-49px;display:grid;align-items:center;padding:100px var(--gutter) 80px}
+  canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(transparent,black 15%,black 80%,transparent)}
+  .intro{width:100%;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5%}
+  .label,summary small{font:11px/1.5 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--text-2)}
+  h1{font:620 min(8.1vw,13rem)/1.06 var(--font);letter-spacing:-.065em;margin:14px 0 10px}
+  em{font:550 1em/1.12 var(--font);letter-spacing:-.04em}
+  .role{font-size:clamp(1.3rem,2.25vw,2rem);font-weight:300;letter-spacing:-.025em}
+  .tagline{max-width:39ch;margin:16px 0 28px;font-size:1.08rem;color:var(--text-2);text-wrap:pretty}
+  .links,.social,.filters,.catalog{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  .links .btn{background:var(--bg);min-height:44px;padding:10px 22px}
+  .links .btn-primary,.links a:hover{background:var(--text);color:var(--bg)}
+  .social{gap:24px;margin-top:22px;color:var(--text-2);font-size:13px}
+  .social a,.down,.gallery a,.example a{text-decoration:none}
+  .social a:hover,.down:hover{color:var(--text)}
+  .down{position:absolute;bottom:30px;left:50%;transform:translateX(-50%)}
+  .catalog{justify-content:space-between}
+  .catalog h3{font-size:2rem;font-weight:400;letter-spacing:-.04em}
+  .filters[hidden]{display:none}
+  .filters button{cursor:pointer;border:1px solid var(--border-strong);border-radius:30px;background:var(--surface);color:var(--text-2);padding:9px 16px;font:inherit;font-size:13px}
+  .filters [aria-pressed=true],.filters button:hover{background:var(--text);color:var(--bg)}
+  .availability{color:var(--text-2);margin:10px 0 26px}
+  .bio{max-width:none;margin:auto;padding:0 var(--gutter) 110px}
+  .bio p{max-width:68ch;color:var(--text-2);font-size:1.1rem}
+  #uzmanlik{margin-top:86px}
+  details{border-bottom:1px solid var(--border-strong)}
+  summary{display:flex;align-items:center;gap:20px;cursor:pointer;font-weight:350;font-size:clamp(1.3rem,2.6vw,2rem);padding:22px 0;letter-spacing:-.03em}
+  summary::-webkit-details-marker{display:none}
+  summary small:last-child{margin-left:auto}
+  summary:after{content:'+';font-size:22px;width:34px;height:34px;border-radius:50%;display:grid;place-content:center}
+  details[open] summary:after{content:'−';background:var(--text);color:var(--bg)}
+  .example{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:center;padding:20px 0 38px}
+  .example a{display:flex;gap:18px;align-items:center;padding:12px;background:var(--surface);border-radius:14px;font:550 1.2rem var(--font)}
+  .example :global(img){width:38%;border-radius:8px}
+  @media(max-width:740px){
+    .intro{grid-template-columns:1fr;gap:35px;justify-items:center;text-align:center}
+    .portrait-wrap{grid-row:1}
+    .links,.social{justify-content:center}
+    .links .btn{padding:9px 13px;font-size:13px}
+    h1{font-size:clamp(4rem,16vw,6rem);margin:7px 0}
+    .tagline{font-size:1rem;margin:12px auto 20px}
+    .example{grid-template-columns:1fr;gap:12px}
+    summary small:last-child{display:none}
+    summary:after{margin-left:auto}
   }
-  .player { grid-area: player; }
-  .name {
-    font-size: clamp(3.25rem, 7vw, 6rem);
-    font-weight: 750; letter-spacing: -0.045em; line-height: 0.92;
+  @media(prefers-reduced-motion:no-preference){
+    .player,.portrait-wrap,details[open] .example{animation:enter .85s var(--ease-out) both}
+    .portrait-wrap{animation-delay:.12s}
+    @keyframes enter{from{opacity:0;transform:translateY(20px)}}
   }
-  .handle {
-    display: block; margin-top: 14px;
-    font-size: clamp(1rem, 1.4vw, 1.1875rem); font-weight: 500; letter-spacing: 0;
-    color: var(--accent);
-  }
-  .tagline {
-    margin-top: 24px;
-    font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.5;
-    color: var(--text); max-width: 32ch;
-  }
-  .about { grid-area: about; display: grid; gap: 12px; color: var(--text-2); max-width: 46ch; }
-  .links { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
-
-  /* Featured card */
-  .featured {
-    grid-area: feat;
-    background: rgb(22 25 32 / 0.92);
-    border: 1px solid color-mix(in oklab, var(--hue) 28%, var(--border));
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-  }
+  .featured { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; margin-bottom:55px }
   .screen { position: relative; aspect-ratio: 16 / 9; background: #000; }
   .shot {
     position: absolute; inset: 0; margin: 0;
@@ -356,7 +438,7 @@ const contacts = [
   .filmstrip {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
     padding: 10px clamp(12px, 1.6vw, 16px);
-    background: #12151b; border-bottom: 1px solid var(--border);
+    background:var(--surface-2); border-bottom: 1px solid var(--border);
   }
   .frame {
     position: relative; padding: 0; border: 0; cursor: pointer;
@@ -381,47 +463,26 @@ const contacts = [
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .hint { color: var(--text-3); font-size: 0.875rem; }
 
-  /* ---------- Sections ---------- */
-  /* ---------- Ambient ground under the hero ---------- */
-  .lower { position: relative; isolation: isolate; overflow: hidden; }
-  .ambient {
-    position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    /* fade in from the hero, out before the footer */
-    mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 260px), transparent 100%);
-  }
-  .ambient :global(.amb) {
-    position: absolute; width: 46vw; max-width: 760px; aspect-ratio: 5 / 4; height: auto; object-fit: cover;
-    filter: blur(90px) saturate(1.6); opacity: 0.45;
-  }
-  .ambient :global(.amb--l) { left: -14vw; }
-  .ambient :global(.amb--r) { right: -14vw; }
-  .ambient::after { content: ""; position: absolute; inset: 0; background: rgb(15 17 21 / 0.25); }
-  @media (max-width: 860px) {
-    .ambient :global(.amb) { width: 90vw; opacity: 0.36; }
-    .ambient :global(.amb--l) { left: -40vw; }
-    .ambient :global(.amb--r) { right: -40vw; }
-  }
-
   .mp {
-    max-width: 1440px; margin: 0 auto;
+    max-width: none; margin: 0 auto;
     padding: 0 var(--gutter) clamp(72px, 9vw, 120px);
     display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.5fr);
     column-gap: clamp(32px, 4.5vw, 72px); align-items: start;
   }
   .mp-copy p { max-width: 46ch; }
-  .mp-demo { margin: 0; display: grid; gap: 10px; }
+  .mp-demo { min-width:0;grid-template-columns:minmax(0,1fr);overflow:hidden;margin: 0; display: grid; gap: 10px; }
   /* holds the demo's space before it mounts (wide 720x420, phone column 358x400) */
   .mp-slot { aspect-ratio: 720 / 420; width: 100%; max-width: 720px; }
   @media (max-width: 640px) { .mp-slot { aspect-ratio: 358 / 400; } }
   .mp-demo figcaption { color: var(--text-3); font-size: 0.8125rem; }
-  @media (max-width: 1099px) { .mp { grid-template-columns: 1fr; } }
-  .games, .contact { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) clamp(72px, 9vw, 120px); }
+  @media (max-width: 1099px) { .mp { grid-template-columns: minmax(0,1fr); } }
+  .games, .contact { max-width: none; margin: 0 auto; padding: 0 var(--gutter) clamp(72px, 9vw, 120px); }
   .section-head { display: grid; gap: 8px; margin-bottom: 28px; padding-top: 20px; border-top: 1px solid var(--border-strong); }
-  .section-head h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.05; }
+  .section-head h2 { font-size: clamp(2.5rem, 5vw, 4.8rem); font-weight: 350; letter-spacing: -0.035em; line-height: 1.05; }
   .section-head p { color: var(--text-2); }
 
-  .game-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
-  .card { grid-column: span var(--span, 2); }
+  .game-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .card[hidden] {display:none}
   .card {
     display: grid; grid-template-rows: auto 1fr;
     background: var(--surface);
@@ -451,8 +512,8 @@ const contacts = [
   }
   .card:hover .card-count, .card:focus-within .card-count { opacity: 1; }
   @media (hover: none) { .card-count { display: none; } }
-  .card-body { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; padding: 20px 22px 22px; border-top: 2px solid var(--hue); }
-  .card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .card-body { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; padding: 20px 22px 22px; border-top: 1px solid var(--border); }
+  .card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font:550 2.2rem var(--font); letter-spacing: -0.02em; line-height: 1.2; }
   .card-title a { text-decoration: none; }
   .card-title a:hover { color: var(--hue); }
   .badge {
@@ -484,7 +545,7 @@ const contacts = [
 
   .foot {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
-    max-width: 1440px; margin: 0 auto;
+    max-width: none; margin: 0 auto;
     padding: 24px var(--gutter) 32px;
     border-top: 1px solid var(--border);
     color: var(--text-3); font-size: 0.875rem;
@@ -492,15 +553,17 @@ const contacts = [
 
   /* ---------- Responsive ---------- */
   @media (max-width: 1099px) {
-    .backdrop::after { background: linear-gradient(180deg, rgb(15 17 21 / 0.5) 0%, rgb(15 17 21 / 0.45) 45%, var(--bg) 100%); }
-    .intro { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "player" "feat" "about"; row-gap: 28px; }
-    .player { padding-top: 0; }
-    .tagline { max-width: 42ch; }
-    .about { max-width: 62ch; }
+    .mp-demo {justify-self:center;width:min(720px,100%)}
   }
   @media (max-width: 860px) {
     .game-grid { grid-template-columns: 1fr; }
     .card { grid-column: auto; }
+  }
+  @media(max-width:360px){
+    .links{gap:5px}
+    .links .btn{padding:8px;font-size:12px}
+    .player .label{letter-spacing:.04em;font-size:10px}
+    .section-head h2{font-size:2.1rem}
   }
   @media (max-width: 560px) {
     .card-body { padding: 18px; }

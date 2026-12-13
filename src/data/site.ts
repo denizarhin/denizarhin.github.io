@@ -12,14 +12,14 @@ export type Lang = 'tr' | 'en';
 // Copy written with Deniz, 2026-11-21 (TR source, EN translation).
 export const t = {
   tr: {
-    htmlTitle: 'Deniz Arhın · Oyun geliştirici',
-    role: 'Oyun geliştirici',
+    htmlTitle: 'Deniz Arhın · Oyun geliştiricisi',
+    role: 'Oyun geliştiricisi',
     metaDescription:
-      'Deniz Arhın: Beykent Üniversitesi Dijital Oyun Tasarımı son sınıf öğrencisi. Unity ile çok oyunculu oyunlar ve hızlı prototipler. Too Many Presents, Kapalıçarşı, Son Hasat ve diğerleri.',
+      'Deniz Arhın: Beykent Üniversitesi Dijital Oyun Tasarımı son sınıf öğrencisi. Çok oyunculu oyunlar ve hızlı prototipler. Too Many Presents, Kapalıçarşı, Son Hasat ve diğerleri.',
     nav: { games: 'Oyunlar', about: 'Hakkımda', contact: 'İletişim' },
     skip: 'İçeriğe geç',
     tagline:
-      'Unity ile çok oyunculu oyunlar ve hızlı prototipler geliştiriyorum.',
+      'Çok oyunculu oyunlar ve hızlı prototipler geliştiriyorum.',
     about: [
       'İstanbul Beykent Üniversitesi Dijital Oyun Tasarımı bölümünde son sınıf öğrencisiyim. Yerel ağ ve çevrim içi ortak oyundan aynı klavyede oynanan düellolara kadar çok oyunculu sistemler kuruyor, fikirleri kısa sürede oynanabilir prototiplere dönüştürüyorum.',
       'Staj, tam zamanlı iş ve freelance projelere açığım.',
@@ -63,11 +63,11 @@ export const t = {
     htmlTitle: 'Deniz Arhın · Game developer',
     role: 'Game developer',
     metaDescription:
-      'Deniz Arhın: final-year Digital Game Design student at Beykent University. Multiplayer games and fast prototypes in Unity. Too Many Presents, Kapalıçarşı, Son Hasat and more.',
+      'Deniz Arhın: final-year Digital Game Design student at Beykent University. Multiplayer games and fast prototypes. Too Many Presents, Kapalıçarşı, Son Hasat and more.',
     nav: { games: 'Games', about: 'About', contact: 'Contact' },
     skip: 'Skip to content',
     tagline:
-      'I build multiplayer games and fast prototypes in Unity.',
+      'I build multiplayer games and fast prototypes.',
     about: [
       'I’m a final-year Digital Game Design student at Beykent University in Istanbul. I build multiplayer systems, from LAN and online co-op to duels on a shared keyboard, and I turn ideas into playable prototypes quickly.',
       'I’m open to internships, full-time roles and freelance projects.',

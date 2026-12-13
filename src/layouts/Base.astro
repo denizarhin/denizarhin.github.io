@@ -29,6 +29,9 @@ const ogImage = new URL('/og-collage-v2.jpg', Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try { document.documentElement.classList.toggle('light', localStorage.getItem('portfolio-theme')==='light'); } catch {}
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="theme-color" content="#0f1115" />
