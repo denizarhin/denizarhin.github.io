@@ -35,7 +35,7 @@ all('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
 }));
 
 const portrait=one('.poster');
-const wrap=one('.portrait-wrap');
+const wrap=one('.portrait-frame');
 function flip(button:HTMLElement){
   button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
 }

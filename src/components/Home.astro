@@ -72,9 +72,17 @@ const contacts = [
         <div class="social"><a href={profile.itch}>itch.io ↗</a><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a></div>
       </div>
       <div class="portrait-wrap">
+        <div class="portrait-frame">
         <figure class="poster">
           <Image src={portrait} alt={profile.name} widths={[360,640]} sizes="(max-width:740px) 57vw, 33vw" loading="eager" fetchpriority="high" quality={92} />
         </figure>
+        </div>
+        <a class="cv-download" href="/Deniz-Arhin-CV.pdf" download="Deniz Arhın CV.pdf">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          </svg>
+          {tr?'CV’yi indir':'Download CV'} <span>PDF</span>
+        </a>
       </div>
     </div>
     <a class="down label" href="#oyunlar">↓ &nbsp; {tr?'Kaydır':'Scroll'}</a>
