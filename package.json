@@ -9,7 +9,7 @@
     "sync": "node scripts/sync-itch.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.11",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "astro": "^7.4.13",
